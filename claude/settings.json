@@ -1,0 +1,9 @@
+{
+  "model": "sonnet",
+  "enabledPlugins": {
+    "ralph-loop@claude-plugins-official": true
+  },
+  "theme": "dark",
+  "agentPushNotifEnabled": true,
+  "skipDangerousModePermissionPrompt": true
+}

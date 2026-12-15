@@ -1,0 +1,4 @@
+[tools]
+agy = "latest"
+claude = "latest"
+oh-my-pi = { version = "latest", rename_exe = "omp" }

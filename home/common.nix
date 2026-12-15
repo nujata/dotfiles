@@ -113,12 +113,15 @@ in
     '';
   };
 
-  # Claude Code agent config (settings.json stays unmanaged: Orca and
-  # Claude Code itself rewrite it).
+  # Claude Code agent config. settings.json is linked too; Claude Code
+  # rewrites it on model/theme changes, so the repo will show diffs.
   home.file = {
     ".claude/CLAUDE.md".source = link "claude/CLAUDE.md";
     ".claude/keybindings.json".source = link "claude/keybindings.json";
+    ".claude/settings.json".source = link "claude/settings.json";
     ".config/claude/shared".source = link "agents/shared";
+    ".config/nvim".source = link "nvim";
+    ".config/mise/config.toml".source = link "mise/config.toml";
   }
   // builtins.listToAttrs (
     map (name: {
