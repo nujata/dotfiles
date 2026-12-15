@@ -1,4 +1,36 @@
-{ pkgs, ... }:
+{ pkgs, config, ... }:
+let
+  dotfilesDir = "${config.home.homeDirectory}/dotfiles";
+  # Agent config is linked out-of-store (like ryoppippi) so edits in the
+  # repo take effect immediately, without re-running home-manager.
+  link = path: config.lib.file.mkOutOfStoreSymlink "${dotfilesDir}/${path}";
+  skillNames = [
+    "address-pr-review"
+    "ask-other-agent"
+    "clean-storage"
+    "commit"
+    "create-pr"
+    "edit-skills"
+    "fix-ci"
+    "japanese-summary"
+    "merge-main"
+    "missing-tools"
+    "nix-github-rate-limit"
+    "nushell"
+    "orca-computer-use"
+    "orchestration"
+    "react-server-components"
+    "report-upstream-bug"
+    "review-loop"
+    "t3-delegate"
+    "tdd"
+    "typescript"
+    "useeffect"
+    "vitest"
+    "web-fetch"
+    "worktree"
+  ];
+in
 {
   # Let home-manager manage itself
   programs.home-manager.enable = true;
@@ -80,4 +112,18 @@
       zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
     '';
   };
+
+  # Claude Code agent config (settings.json stays unmanaged: Orca and
+  # Claude Code itself rewrite it).
+  home.file = {
+    ".claude/CLAUDE.md".source = link "claude/CLAUDE.md";
+    ".claude/keybindings.json".source = link "claude/keybindings.json";
+    ".config/claude/shared".source = link "agents/shared";
+  }
+  // builtins.listToAttrs (
+    map (name: {
+      name = ".claude/skills/${name}";
+      value.source = link "claude/skills/${name}";
+    }) skillNames
+  );
 }

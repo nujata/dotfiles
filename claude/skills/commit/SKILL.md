@@ -1,0 +1,38 @@
+---
+name: commit
+description: 原子的な Conventional Commits を作る。ユーザーがコミットを求めた場合も、タスクがコミットを必要とする場合も、コミットの前に必ず使う。
+---
+
+<!--
+Example prompts:
+  /commit
+  /commit push=true
+-->
+
+# コミット
+
+それぞれ単独で revert できる、小さい Conventional Commits を作る。
+
+引数 `push`（既定 `false`）: すべてのコミットが終わったら push する。「コミットして push して」という依頼に使う。
+
+## ワークフロー
+
+1. `git status --short`、`git diff HEAD`、`git log --oneline -10` を読む。
+2. 変更を、それぞれ意味が通ってきれいに revert できる最小の単位に分割する。移動や抽出では、両側と更新された参照を 1 つのコミットに保つ。無関係な変更は入れない。
+3. 各単位を非対話でステージする: ファイル全体は `git add <path>`、ファイルの一部はパッチで `git apply --cached`。`git add -p` は使わない。インデックスには `nix run .#switch` のためにステージされた変更が既に入っていることがある。各コミットの前にステージ済みの diff 全体を確認し、現在のコミット単位の外のものはステージから外す。
+4. メッセージは UK 綴りの英語で書く:
+
+   ```text
+   <type>(<scope>): <subject>
+
+   <body: the cause, and why this change>
+   ```
+
+   標準の type（`feat`、`fix`、`docs`、`refactor`、`chore`、`test`、`ci`、`build`、`perf`、`revert`）を使う。`[ci skip]` を付けるのは、CI が不要で、かつリポジトリがスキップを許可している場合だけ。
+5. コミットし、`git show HEAD` と `git diff --check` で確認する。
+
+公開済みのレビューコメントへの修正は後続のコミットに入れる。amend は、未公開のローカルなミスか、求められたときだけ。
+
+## Push
+
+`push=true` のときだけ、リポジトリのブランチ規則に従う。`main`/`master` では、リポジトリがそこへの push を許可している場合を除き、先にフィーチャーブランチを作る。`git push` で push する。ブランチに upstream が無い場合は、`git push -u origin HEAD` の前に確認する。ブランチと push したコミットを報告する。
