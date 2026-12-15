@@ -33,8 +33,7 @@
     # Editor (config stays LazyVim, unmanaged here)
     neovim
 
-    # Shell (trial; login shell stays zsh for now)
-    fish
+    # Shell prompt (zsh)
     starship
 
     # Development languages & package managers
@@ -43,29 +42,4 @@
     pnpm
     uv
   ];
-
-  # Fish on trial (login shell stays zsh). Prompt is hydro, like ryoppippi.
-  # AI tools (claude / agy / omp) stay mise-managed.
-  programs.fish = {
-    enable = true;
-    plugins = [
-      {
-        name = "hydro";
-        src = pkgs.fishPlugins.hydro.src;
-      }
-    ];
-    shellInit = ''
-      fish_add_path $HOME/.nix-profile/bin
-      fish_add_path $HOME/.local/bin
-    '';
-    interactiveShellInit = ''
-      if test -x $HOME/.local/bin/mise
-          $HOME/.local/bin/mise activate fish | source
-      end
-
-      if type -q zoxide
-          zoxide init fish | source
-      end
-    '';
-  };
 }
