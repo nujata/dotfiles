@@ -29,7 +29,7 @@ home-manager 構成。複数 PC で同じ CLI ツールと設定を再現する�
    gh auth login
    claude   # 初回起動でログイン
    ```
-7. nicomesh をビルドする PC では、ビルド系を apt で入れる（Qt 6 / CMake / Ninja / C++ コンパイラ）
+7. C++ プロジェクトをビルドする PC では、ビルド系を apt で入れる（Qt 6 / CMake / Ninja / C++ コンパイラ）
 
 ## 管理範囲
 
@@ -37,7 +37,7 @@ home-manager 構成。複数 PC で同じ CLI ツールと設定を再現する�
 - 直接リンク管理: Claude Code のエージェント設定（claude/、agents/shared/）、LazyVim 設定（nvim/）、mise 設定（mise/config.toml）。編集は再適用なしで即反映。settings.json と lazy-lock.json はツール側が書き換えるので、たまに差分が出る
 - T3 Code 設定: 宣言した2項目（idleCompaction / removeAgentCreditsOnMerge）だけ、適用時に `~/.t3/userdata/settings.json` へマージする。画面側（Windows アプリ）の設定は管理外
 - mise 管理: claude / agy / omp（更新が速い AI ツール。バージョンは latest で固定していない）
-- apt 管理: nicomesh ビルド系（Qt / CMake / Ninja / コンパイラ）
+- apt 管理: C++ プロジェクトのビルド系（Qt / CMake / Ninja / コンパイラ）
 - 管理外: Windows 側、認証情報・SSH 鍵
 
 ## 更新
