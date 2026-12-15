@@ -26,3 +26,5 @@
 @~/.config/claude/shared/delegate-work.md
 
 @~/.config/claude/shared/nujaw.md
+
+@~/.config/claude/shared/nix.md
