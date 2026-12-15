@@ -1,4 +1,4 @@
-{ pkgs, config, ... }:
+{ pkgs, config, lib, ... }:
 let
   dotfilesDir = "${config.home.homeDirectory}/dotfiles";
   # Agent config is linked out-of-store (like ryoppippi) so edits in the
@@ -198,4 +198,20 @@ in
       value.source = link "claude/skills/${name}";
     }) skillNames
   );
+
+  # T3 Code settings: declared keys are merged into ~/.t3/userdata/settings.json
+  # on each switch (ryoppippi's approach). T3 rewrites the file from its UI,
+  # so it cannot be a symlink; undeclared keys are left alone.
+  home.activation.mergeT3Settings = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    SETTINGS_FILE="$HOME/.t3/userdata/settings.json"
+    if [ -f "$SETTINGS_FILE" ]; then
+      TEMP_FILE="$(mktemp "$HOME/.t3/userdata/.settings.json.XXXXXX")"
+      if ${pkgs.jq}/bin/jq '.idleCompaction = "beforeCacheExpires" | .removeAgentCreditsOnMerge = true' "$SETTINGS_FILE" > "$TEMP_FILE"; then
+        mv "$TEMP_FILE" "$SETTINGS_FILE"
+      else
+        rm -f "$TEMP_FILE"
+        echo "warning: T3 settings merge failed, left unchanged" >&2
+      fi
+    fi
+  '';
 }
