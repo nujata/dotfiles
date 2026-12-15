@@ -29,3 +29,7 @@ home-manager 構成。複数 PC で同じ CLI ツールと設定を再現する�
 nix flake update
 home-manager switch --impure --flake .#wsl
 ```
+
+## ライセンス・出典
+
+claude/skills/ の大半と agents/shared/ のフラグメントは [ryoppippi/dotfiles](https://github.com/ryoppippi/dotfiles)（MIT License, Copyright (c) 2022 Ryotaro "Justin" Kimura）由来です。
