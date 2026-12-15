@@ -50,7 +50,6 @@ in
     git-lfs
     gh
     ghq
-    lazygit
 
     # Essentials
     tmux
@@ -95,6 +94,63 @@ in
     enable = true;
     nix-direnv.enable = true;
   };
+
+  # Adapted from ryoppippi/dotfiles (MIT). Custom commands needing
+  # git-now / gh-poi are left out; worktree-to-trash uses trash-put.
+  programs.lazygit =
+    let
+      gitLogFormat = ''git log --pretty=format:"%Cgreen%h %Creset%cd %Cblue[%cn] %Creset%s%C(yellow)%d%C(reset)" --graph --date=relative --decorate'';
+    in
+    {
+      enable = true;
+      settings = {
+        gui = {
+          nerdFontsVersion = "3";
+          skipRewordInEditorWarning = true;
+        };
+        git = {
+          allBranchesLogCmds = [ "${gitLogFormat} --all" ];
+          branchLogCmd = "${gitLogFormat} {{branchName}} --";
+          overrideGpg = true;
+          pagers = [
+            {
+              colorArg = "always";
+              pager = "delta --color-only --paging=never";
+            }
+          ];
+        };
+        customCommands = [
+          {
+            key = "d";
+            context = "worktrees";
+            description = "Move worktree to trash";
+            loadingText = "Trashing worktree";
+            output = "log";
+            prompts = [
+              {
+                type = "confirm";
+                title = "Trash worktree";
+                body = ''
+                  Move worktree to trash?
+
+                  Path:   {{.SelectedWorktree.Path}}
+                  Branch: {{.SelectedWorktree.Branch}}
+                '';
+              }
+            ];
+            command = ''
+              {{- if .SelectedWorktree.IsMain -}}
+              echo "Cannot trash the main worktree" >&2; exit 1
+              {{- else if .SelectedWorktree.IsCurrent -}}
+              echo "Cannot trash the current worktree" >&2; exit 1
+              {{- else -}}
+              trash-put {{.SelectedWorktree.Path | quote}} && git worktree prune
+              {{- end -}}
+            '';
+          }
+        ];
+      };
+    };
 
   home.sessionPath = [
     "$HOME/.local/bin"
