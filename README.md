@@ -5,30 +5,50 @@ home-manager 構成。複数 PC で同じ CLI ツールと設定を再現する�
 
 ## 新しい PC での再現手順
 
+前提: このリポジトリは `~/dotfiles` に clone する（エージェント設定などの直接リンクがこの場所を前提にしている）。
+
 1. Nix を導入する（Determinate Systems インストーラ）
    ```
    curl --proto '=https' --tlsv1.2 -sSf -L https://install.determinate.systems/nix | sh -s -- install
    ```
-2. このリポジトリを clone する
+2. このリポジトリを `~/dotfiles` に clone する
 3. hosts/ にその PC 用のファイルを追加し、flake.nix の homeConfigurations に登録する
 4. 適用する（ユーザー名を環境変数から取るため --impure が必要）
    ```
+   cd ~/dotfiles
    nix run home-manager/master -- switch --impure --flake .#wsl
    ```
+5. mise 本体を導入し、AI ツール（claude / agy / omp）を入れる
+   ```
+   curl https://mise.run | sh
+   mise install
+   ```
+   設定ファイル `~/.config/mise/config.toml` は手順4でリンク済み。
+6. 認証を通す（鍵やトークンはこのリポジトリに入れていない）
+   ```
+   gh auth login
+   claude   # 初回起動でログイン
+   ```
+7. nicomesh をビルドする PC では、ビルド系を apt で入れる（Qt 6 / CMake / Ninja / C++ コンパイラ）
 
 ## 管理範囲
 
-- Nix 管理: 安定した CLI ツール群（home/common.nix）
-- mise 管理: claude / agy / omp（更新が速い AI ツール）
+- Nix 管理: 安定した CLI ツール群と、git / delta / starship / zsh / direnv / lazygit / gh の設定（home/common.nix）
+- 直接リンク管理: Claude Code のエージェント設定（claude/、agents/shared/）、LazyVim 設定（nvim/）、mise 設定（mise/config.toml）。編集は再適用なしで即反映。settings.json と lazy-lock.json はツール側が書き換えるので、たまに差分が出る
+- T3 Code 設定: 宣言した2項目（idleCompaction / removeAgentCreditsOnMerge）だけ、適用時に `~/.t3/userdata/settings.json` へマージする。画面側（Windows アプリ）の設定は管理外
+- mise 管理: claude / agy / omp（更新が速い AI ツール。バージョンは latest で固定していない）
 - apt 管理: nicomesh ビルド系（Qt / CMake / Ninja / コンパイラ）
-- 管理外: LazyVim 設定、Windows 側
+- 管理外: Windows 側、認証情報・SSH 鍵
 
 ## 更新
 
 ```
+cd ~/dotfiles
 nix flake update
 home-manager switch --impure --flake .#wsl
 ```
+
+更新したら flake.lock の変更を commit / push しておくと、他の PC でも同じバージョンになる。
 
 ## ライセンス・出典
 
