@@ -48,7 +48,6 @@ in
 
     # VCS
     git-lfs
-    gh
     ghq
 
     # Essentials
@@ -88,6 +87,11 @@ in
     enableGitIntegration = true;
   };
 
+  programs.gh = {
+    enable = true;
+    extensions = [ pkgs.gh-poi ]; # delete merged local branches
+  };
+
   programs.starship.enable = true;
 
   programs.direnv = {
@@ -120,6 +124,12 @@ in
           ];
         };
         customCommands = [
+          {
+            key = "I";
+            context = "localBranches";
+            description = "gh poi";
+            command = "gh poi";
+          }
           {
             key = "d";
             context = "worktrees";
